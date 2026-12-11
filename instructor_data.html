@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Instructor Dataset</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<header>
+    <h1>Instructor Student Dataset</h1>
+    <p>Student Scores and Study Hours</p>
+</header>
+
+<main>
+    <h2>Dataset Summary</h2>
+
+    <table>
+        <tr>
+            <th>Total Students</th>
+            <th>Average Score</th>
+            <th>Highest Score</th>
+            <th>Lowest Score</th>
+            <th>Average Study Hours</th>
+        </tr>
+        <tr>
+            <td>{{ summary.total }}</td>
+            <td>{{ summary.average }}</td>
+            <td>{{ summary.highest }}</td>
+            <td>{{ summary.lowest }}</td>
+            <td>{{ summary.average_study_hours }}</td>
+        </tr>
+    </table>
+
+    <h2>Search Students</h2>
+
+    <form method="GET">
+        <label for="search_term">Search by name or ID:</label>
+        <input type="text" id="search_term" name="search_term"
+               value="{{ search_term }}">
+        <button type="submit">Search</button>
+    </form>
+
+    <h2>Filter by Score</h2>
+
+    <form method="GET">
+        <label for="minimum_score">Minimum score (0–100):</label>
+        <input type="number" id="minimum_score" name="minimum_score"
+               min="0" max="100" step="0.1"
+               value="{{ minimum_score }}">
+        <button type="submit">Filter</button>
+    </form>
+
+    <p>
+        <a class="button" href="{{ url_for('instructor_data') }}">
+            Show All Students
+        </a>
+    </p>
+
+    {% if message %}
+        <p class="error">{{ message }}</p>
+    {% endif %}
+
+    <h2>Instructor Dataset Records</h2>
+
+    {% if students %}
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Score</th>
+            <th>Study Hours</th>
+        </tr>
+
+        {% for student in students %}
+        <tr>
+            <td>{{ student.id }}</td>
+            <td>{{ student.name }}</td>
+            <td>{{ student.score }}</td>
+            <td>{{ student.study_hours }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+        <p>No students found.</p>
+    {% endif %}
+
+    <h2>Scores Compared to Study Hours</h2>
+
+    <canvas id="studentChart"></canvas>
+
+    <p>
+        <a class="button" href="{{ url_for('home') }}">Back to Home</a>
+    </p>
+</main>
+
+<script>
+const studentNames = {{ students | map(attribute='name') | list | tojson }};
+const scores = {{ students | map(attribute='score') | list | tojson }};
+const studyHours = {{ students | map(attribute='study_hours') | list | tojson }};
+
+new Chart(document.getElementById('studentChart'), {
+    type: 'scatter',
+    data: {
+        datasets: [{
+            label: 'Student Scores',
+            data: studyHours.map((hours, index) => ({
+                x: hours,
+                y: scores[index]
+            }))
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                display: true
+            }
+        },
+        scales: {
+            x: {
+                title: {
+                    display: true,
+                    text: 'Study Hours'
+                }
+            },
+            y: {
+                title: {
+                    display: true,
+                    text: 'Student Score'
+                },
+                min: 0,
+                max: 100
+            }
+        }
+    }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Directory</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <h1>TABE Student Progress Tracker</h1>
+</header>
+
+<main>
+    <h2>Student Directory</h2>
+
+    <h3>Find Student by ID</h3>
+
+    <form method="POST">
+        <label for="student_id">Enter Student ID:</label>
+        <input type="text" id="student_id" name="student_id"
+               maxlength="6" required>
+        <button type="submit">View Progress</button>
+    </form>
+
+    {% if message %}
+        <p class="error">{{ message }}</p>
+    {% endif %}
+
+    <h3>Search Students</h3>
+
+    <form method="GET">
+        <label for="search_term">Search by name or ID:</label>
+        <input type="text" id="search_term" name="search_term">
+        <button type="submit">Search</button>
+    </form>
+
+    <h3>Filter by TABE Score</h3>
+
+    <form method="GET">
+        <label for="subject">Subject:</label>
+        <select id="subject" name="subject">
+            <option value="reading">Reading</option>
+            <option value="math">Math</option>
+            <option value="language">Language</option>
+        </select>
+
+        <label for="minimum_score">Minimum Score:</label>
+        <input type="number" id="minimum_score" name="minimum_score"
+               min="0" max="800" required>
+
+        <button type="submit">Filter</button>
+    </form>
+
+    <h3>All Students</h3>
+
+    {% if students %}
+        <table>
+            <tr>
+                <th>Student Name</th>
+                <th>Student ID</th>
+            </tr>
+
+            {% for student_id, student in students.items() %}
+            <tr>
+                <td>
+                    <a href="{{ url_for('progress', student_id=student_id) }}">
+                        {{ student["name"] }}
+                    </a>
+                </td>
+                <td>{{ student_id }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>No students found.</p>
+    {% endif %}
+
+    <a class="button" href="{{ url_for('home') }}">Back to Home</a>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TABE Student Progress Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>TABE Student Progress Tracker</h1>
+            <p>Student progress and academic performance dashboard</p>
+        </header>
+
+        <main>
+            <h2>Welcome</h2>
+            <p>Use this website to review student progress, manage TABE records, and analyze academic performance data.</p>
+
+            <h2>Student Progress Tools</h2>
+
+            <div class="dashboard-links">
+                <div class="dashboard-card">
+                    <h3>TABE Students</h3>
+                    <p>Search students and review their TABE progress.</p>
+                    <a href="{{ url_for('student_selection') }}">View TABE Students</a>
+                </div>
+
+                <div class="dashboard-card">
+                    <h3>Add a Student</h3>
+                    <p>Add a new student to the TABE tracker.</p>
+                    <a href="{{ url_for('add_student') }}">Add Student</a>
+                </div>
+
+                <div class="dashboard-card">
+                    <h3>Instructor Data</h3>
+                    <p>Review instructor-provided student records and scores.</p>
+                    <a href="{{ url_for('instructor_data') }}">View Instructor Data</a>
+                </div>
+
+                <div class="dashboard-card">
+                    <h3>Academic Performance Dashboard</h3>
+                    <p>Explore the 200-student dataset using search, filters, sorting, summaries, charts, and CSV exports.</p>
+                    <a href="{{ url_for('academic_data') }}">View Academic Dashboard</a>
+                </div>
+            </div>
+
+            <h2>TABE Score Summary</h2>
+
+            {% if summary %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Average Score</th>
+                        <th>Highest Score</th>
+                        <th>Lowest Score</th>
+                        <th>Total Scores</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for subject, scores in summary.items() %}
+                    <tr>
+                        <td>{{ subject.title() }}</td>
+                        <td>{{ scores['average'] }}</td>
+                        <td>{{ scores['highest'] }}</td>
+                        <td>{{ scores['lowest'] }}</td>
+                        <td>{{ scores['total'] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No TABE summary information is currently available.</p>
+            {% endif %}
+        </main>
+    </div>
+</body>
+</html>

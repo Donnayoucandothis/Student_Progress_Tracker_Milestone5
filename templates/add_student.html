@@ -1,0 +1,41 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Add Student</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <h1>TABE Student Progress Tracker</h1>
+</header>
+
+<main>
+    <h2>Add a Student</h2>
+
+    <form method="POST" action="{{ url_for('add_student') }}">
+
+        <label for="student_id">Six-Digit Student ID:</label>
+        <input type="text" id="student_id" name="student_id"
+               maxlength="6" required>
+
+        <label for="first_name">First Name:</label>
+        <input type="text" id="first_name" name="first_name" required>
+
+        <label for="last_name">Last Name:</label>
+        <input type="text" id="last_name" name="last_name" required>
+
+        <button type="submit">Save Student</button>
+    </form>
+
+    {% if message %}
+        <p>{{ message }}</p>
+    {% endif %}
+
+    <a class="button" href="{{ url_for('home') }}">Back to Home</a>
+</main>
+
+</body>
+</html>

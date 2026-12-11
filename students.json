@@ -1,0 +1,141 @@
+{
+    "237243": {
+        "name": "Student One",
+        "scores": [
+            {
+                "date": "September",
+                "reading": 480,
+                "math": 450,
+                "language": 430
+            },
+            {
+                "date": "October",
+                "reading": 515,
+                "math": 510,
+                "language": 460
+            },
+            {
+                "date": "November",
+                "reading": 525,
+                "math": 540,
+                "language": 485
+            },
+            {
+                "date": "2026-12-04",
+                "reading": 545,
+                "math": 525,
+                "language": 555
+            }
+        ]
+    },
+    "481526": {
+        "name": "Student Two",
+        "scores": [
+            {
+                "date": "September",
+                "reading": 470,
+                "math": 440,
+                "language": 460
+            },
+            {
+                "date": "October",
+                "reading": 510,
+                "math": 475,
+                "language": 480
+            },
+            {
+                "date": "November",
+                "reading": 540,
+                "math": 520,
+                "language": 495
+            }
+        ]
+    },
+    "629315": {
+        "name": "Student Three",
+        "scores": [
+            {
+                "date": "September",
+                "reading": 550,
+                "math": 500,
+                "language": 490
+            },
+            {
+                "date": "October",
+                "reading": 560,
+                "math": 525,
+                "language": 515
+            },
+            {
+                "date": "November",
+                "reading": 570,
+                "math": 545,
+                "language": 540
+            }
+        ]
+    },
+    "123456": {
+        "name": "Sample Student 2",
+        "scores": [
+            {
+                "date": "2026-11-05",
+                "reading": 565,
+                "math": 529,
+                "language": 532
+            },
+            {
+                "date": "2026-11-13",
+                "reading": 530,
+                "math": 574,
+                "language": 555
+            },
+            {
+                "date": "2026-10-13",
+                "reading": 444,
+                "math": 535,
+                "language": 560
+            },
+            {
+                "date": "2026-11-15",
+                "reading": 495,
+                "math": 545,
+                "language": 524
+            }
+        ]
+    },
+    "654321": {
+        "name": "Sample Student",
+        "scores": []
+    },
+    "845216": {
+        "name": "Test Student",
+        "scores": []
+    },
+    "222336": {
+        "name": "Jack Frost",
+        "scores": [
+            {
+                "date": "2026-12-10",
+                "reading": 527,
+                "math": 524,
+                "language": 498
+            },
+            {
+                "date": "2026-12-01",
+                "reading": 555,
+                "math": 496,
+                "language": 565
+            },
+            {
+                "date": "2026-11-09",
+                "reading": 490,
+                "math": 485,
+                "language": 475
+            }
+        ]
+    },
+    "333444": {
+        "name": "Mr winter",
+        "scores": []
+    }
+}

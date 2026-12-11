@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Progress</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<header>
+    <h1>TABE Student Progress Tracker</h1>
+</header>
+
+<main>
+    <h2>{{ student["name"] }}'s Progress</h2>
+    <p>Student ID: {{ student_id }}</p>
+    <p>Passing score: {{ passing_score }}</p>
+
+    <h3>Score Levels</h3>
+    <p>🔴 Red: Below 500</p>
+    <p>🟡 Yellow: 500–534</p>
+    <p>🟢 Green: 535 and above</p>
+
+    <h3>TABE Scores Over Time</h3>
+    <canvas id="progressChart"></canvas>
+
+    <h3>Score Details</h3>
+
+    <table>
+        <tr>
+            <th>Test Date</th>
+            <th>Reading</th>
+            <th>Math</th>
+            <th>Language</th>
+        </tr>
+
+        {% for score in student["scores"] %}
+        <tr>
+            <td>{{ score["date"] }}</td>
+            <td class="{{ get_score_color(score['reading']) }}">{{ score["reading"] }}</td>
+            <td class="{{ get_score_color(score['math']) }}">{{ score["math"] }}</td>
+            <td class="{{ get_score_color(score['language']) }}">{{ score["language"] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <p class="note">Sample scores are used for this project.</p>
+
+    <a class="button" href="{{ url_for('add_score', student_id=student_id) }}">
+        Add TABE Scores
+    </a>
+
+    <a class="button" href="{{ url_for('student_selection') }}">Select Another Student</a>
+    <a class="button" href="{{ url_for('home') }}">Back to Home</a>
+</main>
+
+<script>
+const dates = {{ student["scores"] | map(attribute='date') | list | tojson }};
+const readingScores = {{ student["scores"] | map(attribute='reading') | list | tojson }};
+const mathScores = {{ student["scores"] | map(attribute='math') | list | tojson }};
+const languageScores = {{ student["scores"] | map(attribute='language') | list | tojson }};
+
+const ctx = document.getElementById('progressChart');
+
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: dates,
+        datasets: [
+            {
+                label: 'Reading',
+                data: readingScores,
+                borderColor: 'red',
+                backgroundColor: 'red',
+                borderWidth: 3,
+                pointRadius: 5,
+                showLine: true,
+                spanGaps: true,
+                tension: 0.2
+            },
+            {
+                label: 'Math',
+                data: mathScores,
+                borderColor: 'maroon',
+                backgroundColor: 'maroon',
+                borderWidth: 3,
+                pointRadius: 5,
+                showLine: true,
+                spanGaps: true,
+                tension: 0.2
+            },
+            {
+                label: 'Language',
+                data: languageScores,
+                borderColor: '#D6B800',
+                backgroundColor: '#D6B800',
+                borderWidth: 3,
+                pointRadius: 5,
+                showLine: true,
+                spanGaps: true,
+                tension: 0.2
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                min: 400,
+                max: 600,
+                title: {
+                    display: true,
+                    text: 'TABE Score'
+                }
+            },
+            x: {
+                title: {
+                    display: true,
+                    text: 'Test Date'
+                }
+            }
+        }
+    }
+});
+</script>
+
+</body>
+</html>

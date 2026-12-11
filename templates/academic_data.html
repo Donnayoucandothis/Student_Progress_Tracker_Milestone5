@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Performance Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Academic Performance Dashboard</h1>
+            <p>Student performance data and analysis</p>
+            <nav>
+                <a href="{{ url_for('home') }}">Home</a>
+                <a href="{{ url_for('student_selection') }}">TABE Students</a>
+                <a href="{{ url_for('instructor_data') }}">Instructor Data</a>
+            </nav>
+        </header>
+
+        <main>
+            <h2>Dataset Summary</h2>
+
+            <div class="summary-cards">
+                <div class="summary-card">
+                    <h3>Total Students</h3>
+                    <p>{{ summary.total }}</p>
+                </div>
+
+                <div class="summary-card">
+                    <h3>Average Overall Score</h3>
+                    <p>{{ summary.average_score }}%</p>
+                </div>
+
+                <div class="summary-card">
+                    <h3>Average Attendance</h3>
+                    <p>{{ summary.average_attendance }}%</p>
+                </div>
+
+                <div class="summary-card">
+                    <h3>Average Study Hours</h3>
+                    <p>{{ summary.average_study_hours }}</p>
+                </div>
+
+                <div class="summary-card">
+                    <h3>Highest Score</h3>
+                    <p>{{ summary.highest_score }}</p>
+                </div>
+
+                <div class="summary-card">
+                    <h3>Lowest Score</h3>
+                    <p>{{ summary.lowest_score }}</p>
+                </div>
+            </div>
+
+            <h2>Search, Filter, and Sort Students</h2>
+
+            <form method="GET" action="{{ url_for('academic_data') }}" class="filter-form">
+                <label for="search_id">Search Student ID:</label>
+                <input
+                    type="text"
+                    id="search_id"
+                    name="search_id"
+                    value="{{ search_id }}"
+                    placeholder="Example: S0001"
+                >
+
+                <label for="program">Program:</label>
+                <select id="program" name="program">
+                    <option value="">All Programs</option>
+                    {% for item in programs %}
+                        <option value="{{ item }}"
+                            {% if selected_program == item %}selected{% endif %}>
+                            {{ item }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <label for="academic_year">Academic Year:</label>
+                <select id="academic_year" name="academic_year">
+                    <option value="">All Years</option>
+                    {% for year in range(1, 5) %}
+                        <option value="{{ year }}"
+                            {% if selected_year == year|string %}selected{% endif %}>
+                            Year {{ year }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <label for="grade">Grade:</label>
+                <select id="grade" name="grade">
+                    <option value="">All Grades</option>
+                    {% for item in ["A", "B", "C", "D", "F"] %}
+                        <option value="{{ item }}"
+                            {% if selected_grade|upper == item %}selected{% endif %}>
+                            {{ item }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <label for="sort_by">Sort By:</label>
+                <select id="sort_by" name="sort_by">
+                    <option value="">No Sorting</option>
+                    <option value="Overall_Score"
+                        {% if selected_sort == "Overall_Score" %}selected{% endif %}>
+                        Overall Score
+                    </option>
+                    <option value="Attendance_Percent"
+                        {% if selected_sort == "Attendance_Percent" %}selected{% endif %}>
+                        Attendance
+                    </option>
+                    <option value="Study_Hours_Per_Week"
+                        {% if selected_sort == "Study_Hours_Per_Week" %}selected{% endif %}>
+                        Study Hours Per Week
+                    </option>
+                </select>
+
+                <label for="order">Sort Order:</label>
+                <select id="order" name="order">
+                    <option value="ascending"
+                        {% if selected_order == "ascending" %}selected{% endif %}>
+                        Lowest to Highest
+                    </option>
+                    <option value="descending"
+                        {% if selected_order == "descending" %}selected{% endif %}>
+                        Highest to Lowest
+                    </option>
+                </select>
+
+                <button type="submit">Apply</button>
+                <a href="{{ url_for('academic_data') }}" class="button">Reset</a>
+            </form>
+
+            <p>
+                <strong>Records displayed:</strong> {{ students|length }}
+            </p>
+
+            <p>
+                <a href="{{ url_for(
+                    'export_academic_data',
+                    search_id=search_id,
+                    program=selected_program,
+                    academic_year=selected_year,
+                    grade=selected_grade,
+                    sort_by=selected_sort,
+                    order=selected_order
+                ) }}" class="button">
+                    Export Records to CSV
+                </a>
+            </p>
+
+            {% if skipped_rows > 0 or duplicate_rows > 0 %}
+                <p>
+                    Dataset validation:
+                    {{ skipped_rows }} invalid rows skipped;
+                    {{ duplicate_rows }} duplicate records skipped.
+                </p>
+            {% endif %}
+
+            <h2>Student Records</h2>
+
+            {% if students %}
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Program</th>
+                                <th>Year</th>
+                                <th>Study Hours</th>
+                                <th>Attendance</th>
+                                <th>Assignment</th>
+                                <th>Midterm</th>
+                                <th>Final Exam</th>
+                                <th>Overall Score</th>
+                                <th>Grade</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for student in students %}
+                                <tr>
+                                    <td>{{ student.Student_ID }}</td>
+                                    <td>{{ student.Program }}</td>
+                                    <td>{{ student.Academic_Year }}</td>
+                                    <td>{{ student.Study_Hours_Per_Week }}</td>
+                                    <td>{{ student.Attendance_Percent }}%</td>
+                                    <td>{{ student.Assignment_Score }}</td>
+                                    <td>{{ student.Midterm_Score }}</td>
+                                    <td>{{ student.Final_Exam_Score }}</td>
+                                    <td>{{ student.Overall_Score }}</td>
+                                    <td>{{ student.Grade }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>No student records match your search or filters.</p>
+            {% endif %}
+
+            <h2>Data Visualizations</h2>
+
+            <section class="chart-section">
+                <h3>Average Overall Score by Program</h3>
+                <canvas id="programChart"></canvas>
+                <p>
+                    This chart compares the average overall scores
+                    of students in each academic program.
+                </p>
+            </section>
+
+            <section class="chart-section">
+                <h3>Student Grade Distribution</h3>
+                <canvas id="gradeChart"></canvas>
+                <p>
+                    This chart shows how many students received
+                    each letter grade.
+                </p>
+            </section>
+
+            <section class="chart-section">
+                <h3>Study Hours Compared to Overall Score</h3>
+                <canvas id="studyChart"></canvas>
+                <p>
+                    This chart compares weekly study hours with
+                    student overall scores.
+                </p>
+            </section>
+
+            <h2>Additional Statistical Results</h2>
+
+            <h3>Average Score by Program</h3>
+            <ul>
+                {% for program, average in summary.average_by_program.items() %}
+                    <li>{{ program }}: {{ average }}%</li>
+                {% endfor %}
+            </ul>
+
+            <h3>Grade Counts</h3>
+            <ul>
+                {% for grade, count in summary.grade_counts.items() %}
+                    <li>Grade {{ grade }}: {{ count }} students</li>
+                {% endfor %}
+            </ul>
+
+            <p>
+                <strong>Passing Percentage:</strong>
+                {{ summary.pass_percentage }}%
+            </p>
+
+            <p>
+                <strong>Failing Percentage:</strong>
+                {{ summary.fail_percentage }}%
+            </p>
+        </main>
+    </div>
+
+    <script>
+        const programLabels = {{ charts.program_labels | tojson }};
+        const programAverages = {{ charts.program_averages | tojson }};
+
+        const gradeLabels = {{ charts.grade_labels | tojson }};
+        const gradeCounts = {{ charts.grade_counts | tojson }};
+
+        const studyHours = {{ charts.study_hours | tojson }};
+        const overallScores = {{ charts.overall_scores | tojson }};
+
+        new Chart(document.getElementById("programChart"), {
+            type: "bar",
+            data: {
+                labels: programLabels,
+                datasets: [{
+                    label: "Average Overall Score",
+                    data: programAverages
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: "Average Score"
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: "Academic Program"
+                        }
+                    }
+                }
+            }
+        });
+
+        new Chart(document.getElementById("gradeChart"), {
+            type: "bar",
+            data: {
+                labels: gradeLabels,
+                datasets: [{
+                    label: "Number of Students",
+                    data: gradeCounts
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: "Number of Students"
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: "Letter Grade"
+                        }
+                    }
+                }
+            }
+        });
+
+        const studyPoints = studyHours.map((hours, index) => ({
+            x: hours,
+            y: overallScores[index]
+        }));
+
+        new Chart(document.getElementById("studyChart"), {
+            type: "scatter",
+            data: {
+                datasets: [{
+                    label: "Student Study Hours and Scores",
+                    data: studyPoints
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: "Study Hours Per Week"
+                        }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: "Overall Score"
+                        },
+                        min: 0,
+                        max: 100
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
